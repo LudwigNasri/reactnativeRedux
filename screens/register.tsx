@@ -1,100 +1,73 @@
 import React, { useState } from "react";
-import { View, Text, TextInput, Button, Alert } from "react-native";
-import { NativeStackScreenProps } from "@react-navigation/native-stack";
+import { View, Text, TextInput, TouchableOpacity, Pressable } from "react-native";
+import { globalStyles } from "../style/globalcss";
 import { RootStackParams } from "../types/navigation";
-import { users, User } from "../dummy/dummy";
+import { NativeStackScreenProps } from "@react-navigation/native-stack";
+import { users } from "../dummy/dummy";
 
-type LoginProps = NativeStackScreenProps<RootStackParams, "Register">
+type props = NativeStackScreenProps<RootStackParams, "Register">
 
-export default function Register({ navigation } : LoginProps) {
+export default function Register({navigation} : props){
 
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
-  const [fullName, setFullName] = useState("");
-  const [email, setEmail] = useState("");
+  const [email, setemail] = useState("");
+  const [fullname, setfullname] = useState("");
 
+   
   const HandleRegister = () => {
 
-    if (!username.trim()) {
-      Alert.alert("Please enter a username");
-      return;
+    const lastItem = users[users.length - 1]
+
+    const NewId = lastItem ? lastItem.id + 1 : 1
+
+     users.push({ id : NewId , username : username, password : password ,fullName : fullname , email : email  })
+  
+     navigation.navigate("Login")
+     
     }
 
-    const user = users.find((user) => user.username === username);
-
-    if (user) {
-      Alert.alert("Username already exists");
-      return;
-    }
-
-    const newUser: User = {
-      id: users.length + 1,
-      username,
-      password: "1234",
-      fullName: "",
-      email: "",
-    };
-
-    users.push(newUser);
-
-    navigation.navigate("Login");
-
-  };
 
   return (
-    <View style={{ flex: 1, justifyContent: "center", padding: 20 }}>
-      <Text style={{ fontSize: 22, marginBottom: 10 }}>Register</Text>
+    <View style={globalStyles.container}>
+      <Text style={globalStyles.title}>Register</Text>
+
       <TextInput
-        placeholder="Choose a username"
+        placeholder="Username"
+        style={globalStyles.input}
         value={username}
         onChangeText={setUsername}
-        style={{
-          borderWidth: 1,
-          padding: 10,
-          marginBottom: 20,
-          borderRadius: 5,
-        }}
       />
-
-<TextInput
-        placeholder="Enter your Password"
+      <TextInput
+        placeholder="Password"
+        style={globalStyles.input}
+        secureTextEntry
         value={password}
         onChangeText={setPassword}
-        style={{
-          borderWidth: 1,
-          padding: 10,
-          marginBottom: 20,
-          borderRadius: 5,
-        }}
       />
-       <TextInput
-        placeholder="Enter your Full Name"
-        value={fullName}
-        onChangeText={setFullName}
-        style={{
-          borderWidth: 1,
-          padding: 10,
-          marginBottom: 20,
-          borderRadius: 5,
-        }}
+        <TextInput
+        placeholder="fullName"
+        style={globalStyles.input}
+        value={fullname}
+        onChangeText={setfullname}
+      />
+        <TextInput
+        placeholder="Password"
+        style={globalStyles.input}
+        value={email}
+        onChangeText={setemail}
       />
 
-<TextInput
-        placeholder="Enter your Email"
-        value={email}
-        onChangeText={setEmail}
-        style={{
-          borderWidth: 1,
-          padding: 10,
-          marginBottom: 20,
-          borderRadius: 5,
-        }}
-      />
-      <Button
-        title="Register"
-        onPress={HandleRegister}
-      />
-      <Button title="Back to Login" onPress={() => navigation.goBack()} />
+      <TouchableOpacity style={globalStyles.button} onPress={HandleRegister}>
+        <Text style={globalStyles.buttonText}>Register</Text>
+      </TouchableOpacity>
+    
+     <Pressable style={{ marginTop: 15, textAlign: "center" }} onPress={() => navigation.navigate("Login")}>
+     <Text style={{ marginTop: 15, textAlign: "center" }}>
+        Already have an account? Login
+      </Text>
+     </Pressable>
+     
     </View>
   );
 }

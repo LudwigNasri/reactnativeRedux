@@ -1,66 +1,68 @@
-import { NativeStackScreenProps } from "@react-navigation/native-stack";
 import React, { useState } from "react";
-import { View, Text, TextInput, Button, Alert } from "react-native";
+import { View, Text, TextInput, TouchableOpacity, Pressable } from "react-native";
+import { globalStyles } from "../style/globalcss";
 import { RootStackParams } from "../types/navigation";
+import { NativeStackScreenProps } from "@react-navigation/native-stack";
 import { users } from "../dummy/dummy";
+import { Alert } from "react-native";
+import { useDispatch } from "react-redux";
+import { login } from "../redux/slice";
+
 
 type props = NativeStackScreenProps<RootStackParams, "Login">
 
-export default function Login({ navigation } : props) {
+export default function Login({navigation} : props){
 
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
+  const Dispatch = useDispatch();
 
-  const HandleLogin = () => {
-
-    if (!username.trim()) {
-       Alert.alert("Please enter a username")
+  const handleLogin = () => {
+   
+     const currentUser = users.find(
+      (user) => user.username === username && user.password === password
+    );
+    
+    if(!currentUser) {
+      Alert.alert("Invalid username or password");
       return;
-    }
+    } 
 
-    const user = users.find((user) => user.username === username && user.password === password)
-
-    if (!user) {
-      Alert.alert("Check your username or password")
-      return;
-    }
-
-    navigation.navigate("tabNavigation", { username });
-
-  };
+    Dispatch(login({ username : currentUser.username , email : currentUser.email }));
+   
+  }
 
   return (
-    <View style={{ flex: 1, justifyContent: "center", padding: 20 }}>
-      <Text style={{ fontSize: 22, marginBottom: 10 }}>Login</Text>
+    <View style={globalStyles.container}>
+      <Text style={globalStyles.title}>Login</Text>
+
       <TextInput
-        placeholder="Enter username"
+        placeholder="Username"
+        style={globalStyles.input}
         value={username}
         onChangeText={setUsername}
-        style={{
-          borderWidth: 1,
-          padding: 10,
-          marginBottom: 20,
-          borderRadius: 5,
-        }}
       />
-
-<TextInput
-        placeholder="Enter username"
+      <TextInput
+        placeholder="Password"
+        style={globalStyles.input}
+        secureTextEntry
         value={password}
         onChangeText={setPassword}
-        style={{
-          borderWidth: 1,
-          padding: 10,
-          marginBottom: 20,
-          borderRadius: 5,
-        }}
       />
-      <Button
-        title="Login"
-        onPress={HandleLogin}
-      />
-      <Text style={{ marginTop: 20 }}>Don’t have an account?</Text>
-      <Button title="Go to Register" onPress={() => navigation.navigate("Register")} />
+
+      <TouchableOpacity
+       style={globalStyles.button}
+       onPress= {handleLogin}
+       >
+        <Text style={globalStyles.buttonText}>Login</Text>
+      </TouchableOpacity>
+
+     <Pressable style={{ marginTop: 15, textAlign: "center" }} onPress={() => navigation.navigate("Register")}>
+     <Text style={{ marginTop: 15, textAlign: "center" }}>
+        Don’t have an account? Register
+      </Text>
+     </Pressable>
+     
     </View>
-  )
+  );
 }

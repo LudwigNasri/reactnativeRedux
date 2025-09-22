@@ -1,30 +1,14 @@
 import React from "react";
-import { View, Text, Button } from "react-native";
-import { useRoute } from "@react-navigation/native";
+import { View, Text } from "react-native";
+import { globalStyles } from "../style/globalcss";
 
-type HomeProps = {
-  navigation: any;
-};
-
-export default function Home({ navigation } : HomeProps) {
-  const route = useRoute();
-  const { username } = route.params || { username: "Guest" };
-
+export default function Home() {
   return (
-    <View style={{ flex: 1, justifyContent: "center", alignItems: "center" }}>
-      <Text style={{ fontSize: 22, marginBottom: 20 }}>
-        Welcome, {username} 👋
+    <View style={globalStyles.center}>
+      <Text style={globalStyles.title}>🏠 Home</Text>
+      <Text style={globalStyles.subtitle}>
+        Welcome back! Explore your posts and profile.
       </Text>
-      <Button
-        title="Go to Profile"
-        onPress={() =>
-          navigation.navigate("Profile", { username, age: 21 })
-        }
-      />
-      <Button
-        title="logOut"
-        onPress={() => navigation.navigate("Login")}
-      />
     </View>
   );
 }

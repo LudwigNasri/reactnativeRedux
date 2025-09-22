@@ -1,23 +1,34 @@
 import React from "react";
-import { View, Text, Button } from "react-native";
-import { NativeStackScreenProps } from "@react-navigation/native-stack";
-import { HomeStackProps } from "../types/navigation";
+import { View, Text, TouchableOpacity } from "react-native";
+import { globalStyles } from "../style/globalcss";
+import { useDispatch, useSelector } from "react-redux";
+import { RootState } from "../redux/store";
+import { logout } from "../redux/slice";
 
-type ProfileProps = NativeStackScreenProps<HomeStackProps, "Profile">
+export default function Profile() {
 
-export default function Profile({ route } : ProfileProps) {
+   const { username , email } = useSelector((state : RootState) => state.auth)
+   const Dispatch = useDispatch() 
 
-  const { username } = route.params || {};
+  const HandleLogout = () => {
+      Dispatch(logout())
+  }
 
-  return (
-    <View style={{ flex: 1, justifyContent: "center", alignItems: "center" }}>
-      <Text style={{ fontSize: 22, marginBottom: 10 }}>
-        Profile Screen
-      </Text>
-      <Text>This is the profile of: {username}</Text>
-      <Button
-        title="Update Params"
-      />
+   return (
+    <View style={globalStyles.container}>
+      <Text style={globalStyles.title}>👤 Profile</Text>
+      <View style={globalStyles.card}>
+        <Text style={globalStyles.subtitle}>Username:</Text>
+        <Text>{ username }</Text>
+      </View>
+      <View style={globalStyles.card}>
+        <Text style={globalStyles.subtitle}>Email:</Text>
+        <Text>{ email }</Text>
+      </View>
+
+      <TouchableOpacity style={[globalStyles.button, { marginTop: 20 }]} onPress={HandleLogout}>
+        <Text style={globalStyles.buttonText}>Logout</Text>
+      </TouchableOpacity>
     </View>
   );
 }
