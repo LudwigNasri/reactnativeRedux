@@ -1,12 +1,13 @@
 import React from 'react'
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs'
-import home from "../screens/home"
 import profile from "../screens/profile"
-import { HomeStackProps } from '../types/navigation'
 import { useSelector } from 'react-redux'
 import { RootState } from '../redux/store'
+import { TabStackProps } from '../types/navigation'
+import Home from '../screens/home'
+import PostsStack from './PostNavigation'
 
-const Tab = createBottomTabNavigator<HomeStackProps>()
+const Tab = createBottomTabNavigator<TabStackProps>()
 
 const TabNavigation = () => {
   
@@ -20,8 +21,9 @@ const TabNavigation = () => {
         tabBarStyle: { borderTopLeftRadius: 20, borderTopRightRadius: 20 }
       }}
     >
-      <Tab.Screen name="Home" component={home} initialParams={{ username }}/>
+      <Tab.Screen name="Home" component={Home} initialParams={{username}}/>
       <Tab.Screen name="Profile" component={profile} initialParams={{username}}/>
+      <Tab.Screen name="Posts" component={PostsStack} />
     </Tab.Navigator>
   )
 }

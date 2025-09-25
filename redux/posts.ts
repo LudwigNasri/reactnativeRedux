@@ -1,4 +1,4 @@
-import { createAsyncThunk } from "@reduxjs/toolkit"
+import { createAsyncThunk, PayloadAction } from "@reduxjs/toolkit"
 import { createSlice } from "@reduxjs/toolkit"
 
 interface post {
@@ -8,13 +8,13 @@ interface post {
     userId: Number
 }
  interface postState{
-    date : post[],
+    data : post[],
     loading : boolean,
     error : string | null
  }
 
 const initialState : postState = {
-    date : [],
+    data : [],
     loading : false,
     error : null
 }
@@ -34,7 +34,21 @@ export const fetchposts = createAsyncThunk<post[]>(
 const postslice = createSlice({
     name : "posts",
     initialState,
-    reducers : {},
+    reducers : {
+        createPost : (state, action : PayloadAction<post> ) => {
+            const id = state.data.length + 1;
+            action.payload.id = id;
+            state.data.push(action.payload);
+        },
+        updatePost : (state, action : PayloadAction<post> ) => {
+            const index = state.data.findIndex((post) => post.id === action.payload.id);
+            if (index !== -1) {
+                state.data[index] = action.payload;
+            }
+
+
+        }
+    },
     extraReducers : (builders) => {
         builders
         .addCase(fetchposts.pending, (state) => {
@@ -43,7 +57,7 @@ const postslice = createSlice({
         })
         .addCase(fetchposts.fulfilled, (state, action) => {
             state.loading = false;
-            state.date = action.payload;
+            state.data = action.payload;
         })
         .addCase(fetchposts.rejected, (state, action) => {
             state.loading = false;
@@ -52,4 +66,5 @@ const postslice = createSlice({
     }
 })
 
+export const { createPost, updatePost } = postslice.actions;
 export default postslice.reducer;
