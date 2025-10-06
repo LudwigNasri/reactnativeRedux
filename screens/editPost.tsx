@@ -4,24 +4,33 @@ import { globalStyles } from "../style/globalcss";
 import { PostStackProps } from "../types/navigation";
 import { NativeStackScreenProps } from "@react-navigation/native-stack";
 import { RootState } from "../redux/store";
-import { useSelector } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
+import { updatePost } from "../redux/posts";
 
 type PostProps = NativeStackScreenProps<PostStackProps , "editPost">;
 
 
 export default function EditPost({ navigation, route }: PostProps) {
- 
+
+  const dispatch = useDispatch();
   const { data } = useSelector((state : RootState) => state.post);  
 
 
   const postId = route.params?.postId;
+  // eslint-disable-next-line @typescript-eslint/no-shadow
   const post = data.find((post) => post.id === postId);
 
   const [title, setTitle] = useState(post?.title || "");
   const [body, setBody] = useState(post?.title || "");
 
   const handleUpdate = () => {
-     
+    const updatedPost = {
+      postId,
+      title,
+      body,
+    };
+    dispatch(updatePost(updatedPost));
+    navigation.goBack();
   }
 
   if(!post){
@@ -52,7 +61,9 @@ export default function EditPost({ navigation, route }: PostProps) {
         multiline
       />
 
-      <TouchableOpacity style={styles.button}>
+      <TouchableOpacity style={styles.button}
+       onPress={handleUpdate}
+      >
         <Text style={styles.buttonText}>Update Post</Text>
       </TouchableOpacity>
     </View>

@@ -3,22 +3,29 @@ import { View, Text, TextInput, TouchableOpacity, StyleSheet } from "react-nativ
 import { globalStyles } from "../style/globalcss";
 import { createPost } from "../redux/posts";
 import { useDispatch } from "react-redux";
+import { PostStackProps } from "../types/navigation";
+import { NativeStackScreenProps } from "@react-navigation/native-stack";
+
+type Props = NativeStackScreenProps<PostStackProps , "createPost">;
 
 
-
-
-export default function CreatePost() {
+export default function CreatePost({ navigation } : Props) {
 
   const dispatch = useDispatch();
+
+  const Handlesave = () => {
+    const newPost = {
+      title,
+      body,
+    };
+    dispatch(createPost(newPost));
+    navigation.goBack();
+  };
      
   const [title, setTitle] = useState("");
   const [body, setBody] = useState("");
 
-  const handleSave = () => {
-     dispatch(createPost({ title, body }));
-     setTitle("");
-     setBody("");
-  }
+ 
 
   return (
     <View style={globalStyles.center}>
@@ -40,7 +47,9 @@ export default function CreatePost() {
         multiline
       />
 
-      <TouchableOpacity style={styles.button}>
+      <TouchableOpacity style={styles.button}
+       onPress={Handlesave}
+      >
         <Text style={styles.buttonText}>Save Post</Text>
       </TouchableOpacity>
     </View>

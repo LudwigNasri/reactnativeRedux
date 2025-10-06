@@ -7,6 +7,19 @@ interface post {
     body: string,
     userId: Number
 }
+
+interface newPost {
+    title: string,
+    body: string,
+    userId? : Number
+}
+
+interface editPost {
+    postId: Number,
+    title: string,
+    body: string,
+}
+
  interface postState{
     data : post[],
     loading : boolean,
@@ -35,18 +48,25 @@ const postslice = createSlice({
     name : "posts",
     initialState,
     reducers : {
-        createPost : (state, action : PayloadAction<post> ) => {
+        createPost : (state, action : PayloadAction<newPost> ) => {
             const id = state.data.length + 1;
-            action.payload.id = id;
-            state.data.push(action.payload);
-        },
-        updatePost : (state, action : PayloadAction<post> ) => {
-            const index = state.data.findIndex((post) => post.id === action.payload.id);
-            if (index !== -1) {
-                state.data[index] = action.payload;
+            const newPost = {
+                id,
+                title : action.payload.title,
+                body : action.payload.body,
+                userId: action.payload.userId ?? 1
+
             }
+            state.data.push(newPost);
+        },
+        updatePost : (state, action : PayloadAction<editPost> ) => {
+              const { postId, title, body } = action.payload;
+              const post = state.data.find((post) => post.id === postId);
 
-
+              if (post) {
+                post.title = title;
+                post.body = body;
+              }
         }
     },
     extraReducers : (builders) => {
