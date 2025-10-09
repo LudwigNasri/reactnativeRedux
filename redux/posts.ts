@@ -1,72 +1,84 @@
-import { createAsyncThunk, PayloadAction } from "@reduxjs/toolkit"
-import { createSlice } from "@reduxjs/toolkit"
+import { createSlice, createAsyncThunk, createEntityAdapter, PayloadAction, } from "@reduxjs/toolkit"
+import { RootState } from "./store"
 
 interface post {
-    id: Number,
+    id: number,
     title: string,
     body: string,
-    userId: Number
+    userId: number
 }
+
 
 interface newPost {
     title: string,
     body: string,
-    userId? : Number
+    userId? : number
 }
 
 interface editPost {
-    postId: Number,
+    postId: number,
     title: string,
     body: string,
 }
 
- interface postState{
-    data : post[],
-    loading : boolean,
-    error : string | null
+ interface PostsState{
+   loading : boolean,
+   error : string | null,
+   lastfetched : number | null,
  }
 
-const initialState : postState = {
-    data : [],
-    loading : false,
-    error : null
-}
+ const Postslice = createEntityAdapter({
+    selectId : (post : post) => post.id
+ })
 
-export const fetchposts = createAsyncThunk<post[]>(
-    "post/fetchposts",
-    async () => {
-        const response = await fetch("https://jsonplaceholder.typicode.com/posts");
-        if (!response.ok) {
-            throw new Error("couldnot fetch posts");
-        }
-        const data = await response.json();
-        return data;
+const initialState  = Postslice.getInitialState<PostsState>({
+    loading : false,
+    error : null,
+    lastfetched : null
+})
+
+export const fetchposts = createAsyncThunk("posts/fetchposts", async (_,{getState}) => {
+    const state = getState() as RootState;
+    const lastfetched = state.post.lastfetched;
+    const now = Date.now()
+    const CACHE_DURARION = 1000 * 60 * 60;
+
+    if (lastfetched && now - lastfetched < CACHE_DURARION) {
+        return state.post.entities;
     }
-)
+
+    const response = await fetch("https://jsonplaceholder.typicode.com/posts?_limit=10");
+    const data = await response.json();
+    return { data , lastfetched : now }
+})
+
+
+
 
 const postslice = createSlice({
     name : "posts",
     initialState,
     reducers : {
         createPost : (state, action : PayloadAction<newPost> ) => {
-            const id = state.data.length + 1;
-            const newPost = {
+            const id = state.ids.length + 1;
+            Postslice.addOne(state, {
                 id,
                 title : action.payload.title,
                 body : action.payload.body,
-                userId: action.payload.userId ?? 1
-
-            }
-            state.data.push(newPost);
+                userId : action.payload.userId ?? 1
+            })
         },
         updatePost : (state, action : PayloadAction<editPost> ) => {
-              const { postId, title, body } = action.payload;
-              const post = state.data.find((post) => post.id === postId);
-
-              if (post) {
-                post.title = title;
-                post.body = body;
-              }
+              Postslice.updateOne(state, {
+                id : action.payload.postId,
+                changes : {
+                    title : action.payload.title,
+                    body : action.payload.body
+                }
+            })
+        },
+        deletePost : (state, action : PayloadAction<number> ) => {
+            Postslice.removeOne(state, action.payload)
         }
     },
     extraReducers : (builders) => {
@@ -77,7 +89,7 @@ const postslice = createSlice({
         })
         .addCase(fetchposts.fulfilled, (state, action) => {
             state.loading = false;
-            state.data = action.payload;
+            Postslice.setAll(state, action.payload);
         })
         .addCase(fetchposts.rejected, (state, action) => {
             state.loading = false;
@@ -86,5 +98,6 @@ const postslice = createSlice({
     }
 })
 
+export const PostSelector = Postslice.getSelectors((state : RootState) => state.post)
 export const { createPost, updatePost } = postslice.actions;
 export default postslice.reducer;

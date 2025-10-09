@@ -4,16 +4,16 @@ import { useSelector } from "react-redux";
 import { RootState } from "../redux/store";
 import { PostStackProps } from "../types/navigation";
 import { NativeStackScreenProps } from "@react-navigation/native-stack";
+import { PostSelector } from "../redux/posts";
 
 type PostProps = NativeStackScreenProps<PostStackProps, "Post">;
 
 export default function Post({ navigation , route }: PostProps) {
-
-  const { data } = useSelector((state : RootState) => state.post);
+  const allposts = useSelector(PostSelector.selectAll);
   const { username } = useSelector((state : RootState) => state.auth);
 
   const postId = route.params?.postId;
-  const post = data.find((post) => post.id === postId);
+  const post = allposts.find((post) => post.id === postId);
 
  
 

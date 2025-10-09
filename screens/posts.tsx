@@ -6,13 +6,14 @@ import { useDispatch, useSelector } from "react-redux";
 import { RootState , AppDispatch } from "../redux/store";
 import { PostStackProps } from "../types/navigation";
 import { NativeStackScreenProps } from "@react-navigation/native-stack";
+import { PostSelector } from "../redux/posts";
 
 type props = NativeStackScreenProps<PostStackProps, "Posts">
 
 
 export default function Posts({ navigation } : props) {
-
-  const { data , error, loading } = useSelector((state : RootState) => state.post)
+  const { loading, error } = useSelector((state : RootState) => state.post);
+  const allPosts = useSelector(PostSelector.selectAll);
   const dispatch = useDispatch<AppDispatch>();
   const { username } = useSelector((state : RootState) => state.auth);
 
@@ -35,7 +36,7 @@ export default function Posts({ navigation } : props) {
        </Pressable>
       <Text style={globalStyles.title}>{ username} this are your posts </Text>
       <FlatList
-        data={data}
+        data={allPosts}
         keyExtractor={(item) => item.id.toString()}
         renderItem={({ item }) => (
           <View style={globalStyles.card} >
